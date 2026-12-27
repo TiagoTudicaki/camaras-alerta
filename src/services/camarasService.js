@@ -24,20 +24,28 @@ const camarasService = {
     if (temperatura > set_temp_elevada) {
       const aberto = await camarasModel.consultaAlarme(nomeFormatado);
       const mensagem = `ALERTA: Câmara ${nomeFormatado} acima do set`;
-    
 
-    if (!aberto) {
-      await camarasModel.salvar({
-        nome: nomeFormatado,
-        temperatura,
-        set_temp_elevada,
-        mensagem,
-      });
-    }  
+      if (!aberto) {
+        await camarasModel.salvar({
+          nome: nomeFormatado,
+          temperatura,
+          set_temp_elevada,
+          mensagem,
+        });
+      }
       return { alerta: true, mensagem };
     }
 
     return { alerta: false };
+  },
+
+  async resetar(id) {
+    const camaraAlarme = await camarasModel.resetar(id);
+    if (camaraAlarme === 0) {
+      throw new Error("Alarme não encontrado");
+    }
+
+    return { mensagem: "Alarme resetado" };
   },
 };
 module.exports = camarasService;

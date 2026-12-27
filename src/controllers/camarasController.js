@@ -16,16 +16,25 @@ const camaraController = {
       });
       res.status(200).json(camara);
     } catch (erro) {
-        console.log(erro.message);
-        res.status(erro.status || 500).json({
-            erro: erro.status ? erro.message :"Erro interno",
-        });
+      console.log(erro.message);
+      res.status(erro.status || 500).json({
+        erro: erro.status ? erro.message : "Erro interno",
+      });
     }
   },
 
-
-
-  
+  async resetar(req, res) {
+    try {
+      const { id } = req.params;
+      const camaraAlarme = await camarasService.resetar(id);
+      res.status(200).json(camaraAlarme);
+    } catch (erro) {
+      console.log(erro.message);
+      res.status(erro.status || 500).json({
+        erro: erro.status ? erro.message : "Erro interno",
+      });
+    }
+  },
 };
 
 module.exports = camaraController;

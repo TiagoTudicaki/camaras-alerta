@@ -18,7 +18,17 @@ const camarasModel = {
             set_temp_elevada,
             mensagem,
         ]);
-    }}
+    },
+
+    async resetar(id){
+        const [resultado] = await pool.query(
+            "UPDATE camaras SET alarme = 'desativado' WHERE id = ?",
+            [id]
+        );
+        return resultado.affectedRows;
+    }
+}
+
 
 
 module.exports = camarasModel;
