@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alarmes das câmaras</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --fundo: #e8eef1; --painel: #ffffff; --texto: #12252e;
+    --suave: #526872; --visor: #0c1a20; --led: #ff5a4e; --acao: #0b6e8a;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --fundo: #0f1b21; --painel: #172830; --texto: #e4eff3; --suave: #9bb3bd; --visor: #05090b; --acao: #1a86a5; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 20px; background: var(--fundo); color: var(--texto); font: 16px/1.5 system-ui, sans-serif; }
+  main { max-width: 640px; margin: 0 auto; }
+  h1 { font-size: 1.6rem; margin: 0; }
+  h2 { font-size: 1.1rem; margin: 32px 0 8px; }
+  #situacao { color: var(--suave); margin: 4px 0 16px; }
+  .alarme { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; background: var(--painel); border-radius: 8px; padding: 12px; margin-bottom: 10px; }
+  .visor { background: var(--visor); color: var(--led); font: 700 2rem ui-monospace, Consolas, monospace; padding: 8px 12px; border-radius: 4px; min-width: 7ch; text-align: right; }
+  .info { flex: 1; min-width: 160px; }
+  .info small { display: block; color: var(--suave); }
+  button { background: var(--acao); color: #fff; border: 0; border-radius: 6px; padding: 10px 16px; font: inherit; cursor: pointer; }
+  form { display: grid; gap: 10px; background: var(--painel); border-radius: 8px; padding: 14px; }
+  label { display: grid; gap: 4px; color: var(--suave); }
+  input { font: inherit; padding: 8px; border: 1px solid var(--suave); border-radius: 6px; background: transparent; color: var(--texto); }
+  :focus-visible { outline: 3px solid var(--acao); outline-offset: 2px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Alarmes das câmaras</h1>
+  <p id="situacao" role="status">Carregando…</p>
+  <div id="lista"></div>
+
+  <h2>Simular leitura do sensor</h2>
+  <form id="leitura">
+    <label>Câmara <input name="nome" required></label>
+    <label>Temperatura (°C) <input name="temperatura" type="number" step="0.1" required></label>
+    <label>Set de temperatura elevada (°C) <input name="set" type="number" step="0.1" required></label>
+    <button>Enviar leitura</button>
+    <span id="resposta" role="status"></span>
+  </form>
+</main>
+
+<script>
+  const API = "http://localhost:3000/api";
+  const lista = document.getElementById("lista");
+  const situacao = document.getElementById("situacao");
+
+  async function pedir(caminho, opcoes) {
+    const res = await fetch(API + caminho, opcoes);
+    const dados = await res.json();
+    if (!res.ok) throw new Error(dados.erro || "Erro na API");
+    return dados;
+  }
+
+  function criar(tag, texto, classe) {
+    const el = document.createElement(tag);
+    el.textContent = texto;
+    if (classe) el.className = classe;
+    return el;
+  }
+
+  async function carregar() {
+    try {
+      const alarmes = await pedir("/alarmes");
+      situacao.textContent = alarmes.length
+        ? "Alarmes em aberto: " + alarmes.length
+        : "Nenhum alarme em aberto.";
+      lista.replaceChildren(...alarmes.map(montar));
+    } catch (erro) {
+      situacao.textContent = "Sem conexão com a API. Confira se o npm run dev está rodando.";
+      lista.replaceChildren();
+    }
+  }
+
+  function montar(alarme) {
+    const item = criar("article", "", "alarme");
+    const info = criar("div", "", "info");
+    info.append(
+      criar("strong", alarme.nome),
+      criar("small", "Set: " + alarme.set_temp_elevada + " °C"),
+      criar("small", "Alarmou em " + new Date(alarme.criado_em).toLocaleString("pt-BR"))
+    );
+    const botao = criar("button", "Resetar alarme");
+    botao.onclick = async () => {
+      botao.disabled = true;
+      try {
+        await pedir("/alarmes/" + alarme.id + "/resetar", { method: "PATCH" });
+        await carregar();
+      } catch (erro) {
+        botao.disabled = false;
+        alert("Não foi possível resetar: " + erro.message);
+      }
+    };
+    item.append(criar("div", alarme.temperatura + " °C", "visor"), info, botao);
+    return item;
+  }
+
+  document.getElementById("leitura").onsubmit = async (evento) => {
+    evento.preventDefault();
+    const campos = evento.target.elements;
+    const resposta = document.getElementById("resposta");
+    try {
+      const dados = await pedir("/camaras/avaliar", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          nome: campos.nome.value,
+          temperatura: Number(campos.temperatura.value),
+          set_temp_elevada: Number(campos.set.value),
+        }),
+      });
+      resposta.textContent = dados.alerta ? dados.mensagem : "Temperatura normal.";
+      carregar();
+    } catch (erro) {
+      resposta.textContent = "Não foi possível enviar: " + erro.message;
+    }
+  };
+
+  carregar();
+  setInterval(carregar, 5000);
+</script>
+</body>
+</html>

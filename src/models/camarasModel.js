@@ -26,7 +26,14 @@ const camarasModel = {
             [id]
         );
         return resultado.affectedRows;
-    }
+    },
+
+    async listarAtivos() {
+  const [alarmes] = await pool.query(
+    "SELECT * FROM camaras WHERE alarme = 'ativo' ORDER BY criado_em DESC"
+  );
+  return alarmes;
+},
 }
 
 

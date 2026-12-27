@@ -35,6 +35,15 @@ const camaraController = {
       });
     }
   },
+
+  async listar(req, res) {
+  try {
+    res.json(await camarasService.listar());
+  } catch (erro) {
+    console.log(erro.message);
+    res.status(500).json({ erro: "Erro interno" });
+  }
+},
 };
 
 module.exports = camaraController;

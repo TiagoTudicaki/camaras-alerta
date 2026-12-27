@@ -47,5 +47,9 @@ const camarasService = {
 
     return { mensagem: "Alarme resetado" };
   },
+
+  async listar() {
+  return camarasModel.listarAtivos();
+},
 };
 module.exports = camarasService;
