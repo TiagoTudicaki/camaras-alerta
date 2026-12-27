@@ -22,6 +22,10 @@ const camaraController = {
         });
     }
   },
+
+
+
+  
 };
 
 module.exports = camaraController;

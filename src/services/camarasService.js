@@ -1,9 +1,7 @@
 const camarasModel = require("../models/camarasModel");
 
 const camarasService = {
-    
-
-  async avaliar({nome, temperatura, set_temp_elevada}) {
+  async avaliar({ nome, temperatura, set_temp_elevada }) {
     if (typeof nome !== "string") {
       throw new Error("Nome deve ser apenas texto");
     }
@@ -14,32 +12,32 @@ const camarasService = {
     }
 
     const nomeFormatado = nomeTrimado.toLocaleUpperCase();
-     
 
     if (typeof temperatura !== "number") {
       throw new Error("Temperatura deve ser numero");
     }
 
-
     if (typeof set_temp_elevada !== "number") {
       throw new Error("Set deve ser numero");
     }
 
-   
+    if (temperatura > set_temp_elevada) {
+      const aberto = await camarasModel.consultaAlarme(nomeFormatado);
+      const mensagem = `ALERTA: Câmara ${nomeFormatado} acima do set`;
+    
 
-    if(temperatura > set_temp_elevada){
-        const mensagem = `ALERTA: Câmara ${nomeFormatado} acima do set`;
-        await camarasModel.salvar({
-            nome:nomeFormatado,
-            temperatura,
-            set_temp_elevada,
-            mensagem,
-        });
-
-        return {alerta: true, mensagem};
+    if (!aberto) {
+      await camarasModel.salvar({
+        nome: nomeFormatado,
+        temperatura,
+        set_temp_elevada,
+        mensagem,
+      });
+    }  
+      return { alerta: true, mensagem };
     }
 
-    return{alerta:false};
-  }    
-}
+    return { alerta: false };
+  },
+};
 module.exports = camarasService;
