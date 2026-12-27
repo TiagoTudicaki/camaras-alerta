@@ -1,0 +1,27 @@
+const camarasService = require("../services/camarasService");
+
+const camaraController = {
+  async avaliar(req, res) {
+    if (!req.body || Object.keys(req.body).length === 0) {
+      return res.status(400).json({ erro: "Corpo da requisição vazio" });
+    }
+
+    try {
+      const { nome, temperatura, set_temp_elevada } = req.body;
+
+      const camara = await camarasService.avaliar({
+        nome,
+        temperatura,
+        set_temp_elevada,
+      });
+      res.status(200).json(camara);
+    } catch (erro) {
+        console.log(erro.message);
+        res.status(erro.status || 500).json({
+            erro: erro.status ? erro.message :"Erro interno",
+        });
+    }
+  },
+};
+
+module.exports = camaraController;
