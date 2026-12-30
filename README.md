@@ -6,6 +6,10 @@ API para acompanhar a temperatura de câmaras frias e alertar quando passa do li
 
 ## Sobre
 Cada câmara tem nome, temperatura e um set de temperatura elevada. Quando a temperatura passa do set, ela entra em alerta.
+Com o alarme ativo, a câmara não gera novos registros até alguém resetar.
+
+## Front-end
+A tela foi gerada com auxílio de IA, para visualizar e testar a dinâmica da aplicação. Meu foco neste projeto é o back-end.
 
 ## Tecnologias
 Node.js, Express, MySQL (mysql2), CORS, dotenv e nodemon
@@ -14,10 +18,13 @@ Node.js, Express, MySQL (mysql2), CORS, dotenv e nodemon
 ```text
 camaras-alerta/
 ├── database/schema.sql
+├── frontend/index.js
 ├── src/
 │   ├── config/database.js
 │   ├── controllers/camarasController.js
-│   ├── routes/camaras.routes.js
+│   ├── models/camarasModel.js
+│   ├── routes/camarasRoute.js
+│   ├── services/camarasService.js
 │   ├── app.js
 │   └── server.js
 └── package.json
@@ -42,7 +49,12 @@ DB_NAME=camaras_alerta
 4. Rode `npm run dev`.
 
 ## Rotas
-Em construção.
+
+| Método | Rota | O que faz |
+|---|---|---|
+| POST | /api/camaras/avaliar | Avalia a leitura e gera alarme |
+| GET | /api/alarmes | Lista os alarmes ativos |
+| PATCH | /api/alarmes/:id/resetar | Reseta o alarme |
 
 ## Autor
 **Tiago Tudiçaki**, quase 20 anos em refrigeração, em transição para desenvolvimento back-end.
