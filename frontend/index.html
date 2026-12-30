@@ -116,6 +116,7 @@
         }),
       });
       resposta.textContent = dados.alerta ? dados.mensagem : "Temperatura normal.";
+      evento.target.reset();
       carregar();
     } catch (erro) {
       resposta.textContent = "Não foi possível enviar: " + erro.message;
