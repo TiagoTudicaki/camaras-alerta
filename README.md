@@ -27,6 +27,7 @@ camaras-alerta/
 │   ├── services/camarasService.js
 │   ├── app.js
 │   └── server.js
+├── .env.example 
 └── package.json
 ```
 
@@ -38,16 +39,12 @@ cd camaras-alerta
 npm install
 ```
 2. Execute o `database/schema.sql` no MySQL.
-3. Crie o `.env` na raiz:
-```env
-PORT=3000
-DB_HOST=localhost
-DB_USER=root
-DB_PASSWORD=sua_senha
-DB_NAME=camaras_alerta
+
+3. Copie o `.env.example` para `.env` e preencha com os dados do seu MySQL:
+```bash
+cp .env.example .env
 ```
 4. Rode `npm run dev`.
-
 ## Rotas
 
 | Método | Rota | O que faz |
